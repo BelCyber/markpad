@@ -1,0 +1,77 @@
+{
+  "name": "markpad",
+  "productName": "Markpad",
+  "version": "1.0.0",
+  "description": "Markdown и текстовый редактор в стиле Claude: WYSIWYG, исходный код, вкладки",
+  "author": "Markpad",
+  "license": "MIT",
+  "main": "src/main.js",
+  "scripts": {
+    "build:renderer": "node scripts/build-renderer.mjs",
+    "start": "node scripts/build-renderer.mjs --dev && electron .",
+    "dist": "node scripts/build-renderer.mjs && electron-builder --win --x64 --publish never",
+    "dist:portable": "node scripts/build-renderer.mjs && electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "@toast-ui/editor": "^3.2.2",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.24.0"
+  },
+  "build": {
+    "appId": "com.markpad.app",
+    "productName": "Markpad",
+    "copyright": "Markpad",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "package.json",
+      "src/main.js",
+      "src/preload.js",
+      "src/encoding.js",
+      "dist/**/*",
+      "build/icon.png"
+    ],
+    "asar": true,
+    "fileAssociations": [
+      {
+        "ext": ["md", "markdown", "mdown", "mkd", "mkdn"],
+        "name": "Markpad.Markdown",
+        "description": "Документ Markdown",
+        "role": "Editor",
+        "icon": "file-md.ico"
+      },
+      {
+        "ext": "txt",
+        "name": "Markpad.Text",
+        "description": "Текстовый документ",
+        "role": "Editor",
+        "icon": "file-txt.ico"
+      }
+    ],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "artifactName": "Markpad-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Markpad-Portable-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Markpad",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerLanguages": ["ru_RU"],
+      "language": "1049",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

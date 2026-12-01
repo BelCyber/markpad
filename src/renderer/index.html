@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Markpad</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="titlebar">
+      <div class="app-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18"><rect x="2" y="3" width="20" height="18" rx="4" fill="currentColor"/><path d="M6 15.5v-7l3 3.5 3-3.5v7M15 12.5l2.5 3 2.5-3M17.5 8.5v7" fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div id="tabstrip">
+        <div id="tabs" role="tablist"></div>
+        <button id="newtab" class="icon-btn" title="Новая вкладка (Ctrl+N)"></button>
+      </div>
+    </header>
+
+    <nav id="menubar">
+      <div class="menus">
+        <button class="menu-btn" data-menu="file">Файл</button>
+        <button class="menu-btn" data-menu="edit">Правка</button>
+        <button class="menu-btn" data-menu="view">Вид</button>
+      </div>
+      <div id="docname" title=""></div>
+      <div class="doc-actions">
+        <div class="seg" id="viewToggle">
+          <button data-mode="wysiwyg" title="Визуальный режим (Ctrl+/)"></button>
+          <button data-mode="source" title="Исходный код (Ctrl+/)"></button>
+        </div>
+        <div class="split" id="copyBtn">
+          <button class="split-main" title="Копировать Markdown">Копировать</button>
+          <button class="split-arrow" title="Другие действия"></button>
+        </div>
+      </div>
+    </nav>
+
+    <div id="fmtbar" role="toolbar"></div>
+
+    <main id="panes"></main>
+
+    <div id="findbar" hidden>
+      <div class="find-row">
+        <button class="icon-btn" id="findToggleReplace" title="Показать замену (Ctrl+H)"></button>
+        <input id="findInput" type="text" placeholder="Найти" spellcheck="false" />
+        <span id="findCount"></span>
+        <button class="icon-btn" id="findPrev" title="Найти предыдущее (Shift+F3)"></button>
+        <button class="icon-btn" id="findNext" title="Найти далее (F3)"></button>
+        <button class="icon-btn" id="findOptions" title="Параметры поиска"></button>
+        <button class="icon-btn" id="findClose" title="Закрыть (Esc)"></button>
+      </div>
+      <div class="find-row replace-row">
+        <span class="spacer"></span>
+        <input id="replaceInput" type="text" placeholder="Заменить на" spellcheck="false" />
+        <button class="txt-btn" id="replaceOne">Заменить</button>
+        <button class="txt-btn" id="replaceAll">Заменить все</button>
+      </div>
+    </div>
+
+    <footer id="statusbar">
+      <span id="stPos"></span>
+      <span id="stCount"></span>
+      <span class="grow"></span>
+      <button id="stMode" class="st-btn" title="Переключить режим"></button>
+      <span id="stZoom" class="st-item"></span>
+      <button id="stEol" class="st-btn" title="Конец строки"></button>
+      <button id="stEnc" class="st-btn" title="Кодировка"></button>
+    </footer>
+
+    <div id="dropzone"><div>Отпустите, чтобы открыть</div></div>
+  </div>
+  <div id="layer"></div>
+  <div id="toast"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
