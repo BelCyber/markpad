@@ -1,9 +1,9 @@
 {
   "name": "markpad",
   "productName": "Markpad",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Markdown и текстовый редактор в стиле Claude: WYSIWYG, исходный код, вкладки",
-  "author": "Markpad",
+  "author": "ООО «Инфопульс» <sales@1simple.by>",
   "license": "MIT",
   "main": "src/main.js",
   "scripts": {
@@ -21,7 +21,7 @@
   "build": {
     "appId": "com.markpad.app",
     "productName": "Markpad",
-    "copyright": "Markpad",
+    "copyright": "© 2026 ООО «Инфопульс»",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -32,12 +32,19 @@
       "src/preload.js",
       "src/encoding.js",
       "dist/**/*",
-      "build/icon.png"
+      "build/icon.png",
+      "LICENSE"
     ],
     "asar": true,
     "fileAssociations": [
       {
-        "ext": ["md", "markdown", "mdown", "mkd", "mkdn"],
+        "ext": [
+          "md",
+          "markdown",
+          "mdown",
+          "mkd",
+          "mkdn"
+        ],
         "name": "Markpad.Markdown",
         "description": "Документ Markdown",
         "role": "Editor",
@@ -52,7 +59,14 @@
       }
     ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.ico",
       "artifactName": "Markpad-Setup-${version}.${ext}"
     },
@@ -63,15 +77,18 @@
       "oneClick": false,
       "perMachine": false,
       "allowElevation": true,
-      "allowToChangeInstallationDirectory": true,
+      "allowToChangeInstallationDirectory": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Markpad",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
-      "installerLanguages": ["ru_RU"],
+      "installerLanguages": [
+        "ru_RU"
+      ],
       "language": "1049",
       "deleteAppDataOnUninstall": false
     }
-  }
+  },
+  "homepage": "https://1simple.by"
 }

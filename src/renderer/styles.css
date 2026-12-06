@@ -530,18 +530,25 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .ww-host .toastui-editor-contents ul,
 .ww-host .toastui-editor-contents ol { margin: 0.35em 0; padding-left: 1.6em; }
 .ww-host .toastui-editor-contents li { margin: 0.12em 0; }
-.ww-host .toastui-editor-contents ul > li::before { background-color: var(--text-2); margin-top: 0.72em; width: 5px; height: 5px; }
+.ww-host .toastui-editor-contents ul > li:not(.task-list-item)::before { background-color: var(--text-2); margin-top: 0.72em; width: 5px; height: 5px; }
 .ww-host .toastui-editor-contents ol > li::before { color: var(--text-3); }
 .ww-host .toastui-editor-contents .task-list-item { padding-left: 1.6em; margin-left: -1.6em; }
 .ww-host .toastui-editor-contents .task-list-item::before {
   background: transparent !important;
   border: 1.5px solid var(--text-3);
   border-radius: 4px;
-  width: 15px;
-  height: 15px;
-  top: 0.42em;
+  width: 16px;
+  height: 16px;
+  /* centred on the first text line; Toast UI uses left/top/width/height to detect clicks,
+     so the box must be positioned only with these properties (no margins). */
+  margin: 0 !important;
+  left: 0;
+  top: calc((1.65em - 16px) / 2);
+  padding: 0;
   box-sizing: border-box;
+  cursor: pointer;
 }
+.ww-host .toastui-editor-contents li.task-list-item { position: relative; }
 .ww-host .toastui-editor-contents .task-list-item.checked::before {
   background: var(--accent)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E")
@@ -788,3 +795,37 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   max-width: 80vw;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ───────────── about ───────────── */
+.about { position: relative; width: 460px; padding: 24px 24px 18px; }
+.about-close { position: absolute; top: 12px; right: 12px; }
+.about-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.about-logo { width: 52px; height: 52px; color: var(--accent); flex: none; }
+.about-logo svg { width: 52px; height: 52px; }
+.about-name { font-family: var(--serif-display); font-size: 24px; font-weight: 600; line-height: 1.2; }
+.about-ver { color: var(--text-3); font-size: 12.5px; margin-top: 2px; }
+.about-desc { margin: 0 0 16px; color: var(--text-2); font-size: 13.5px; line-height: 1.5; }
+.about-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  margin-bottom: 16px;
+}
+.about-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 600; }
+.about-company { font-family: var(--serif-display); font-size: 18px; font-weight: 600; margin: 4px 0 4px; }
+.about-pitch { color: var(--text-2); font-size: 13px; line-height: 1.45; margin-bottom: 10px; }
+.about-contacts { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 8px; color: var(--text-3); }
+.about-link { color: var(--accent); text-decoration: none; font-weight: 500; cursor: pointer; justify-self: start; }
+.about-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.about-legal { color: var(--text-3); font-size: 12px; line-height: 1.5; margin-bottom: 16px; }
+.about-textbtn {
+  border: 0; background: none; padding: 0; margin-top: 6px;
+  color: var(--text-2); font-size: 12px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.about-textbtn:hover { color: var(--text); }
+.about-license {
+  margin: 8px 0 0; padding: 10px 12px; max-height: 180px; overflow: auto;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  font: 11px/1.5 var(--mono); white-space: pre-wrap; color: var(--text-2); user-select: text;
+}

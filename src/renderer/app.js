@@ -157,7 +157,7 @@ function createTab({ path = null, text = '', encoding = 'utf8', eol = 'crlf' } =
   t.src = h('div', { class: 'src-wrap' }, t.marks, t.hl, t.ta);
   t.pane.append(t.ww, t.src);
   panesEl.append(t.pane);
-  t.ta.value = text;
+  setSourceText(t, text);
 
   t.ta.addEventListener('input', () => {
     t.content = t.ta.value;
@@ -178,6 +178,15 @@ function createTab({ path = null, text = '', encoding = 'utf8', eol = 'crlf' } =
   applyTabPrefs(t);
   scheduleHighlight(t, true);
   return t;
+}
+
+// Setting textarea.value moves the caret to the end; reset it to the top of the file.
+function setSourceText(t, text) {
+  t.ta.value = text;
+  t.ta.setSelectionRange(0, 0);
+  t.ta.scrollTop = 0;
+  t.ta.scrollLeft = 0;
+  syncLayers(t);
 }
 
 function contentChanged(t) {
@@ -370,6 +379,14 @@ function syncEditorFromContent(t) {
   t.suppress = true;
   try {
     ed.setMarkdown(t.content, false);
+    // Replacing the whole document leaves the caret at its end; put it at the start
+    // so the file opens from the top.
+    try {
+      ed.moveCursorToStart(false);
+      ed.setScrollTop(0);
+    } catch {
+      /* ignore */
+    }
     t.wwOriginal = t.content;
     t.wwBaseline = ed.getMarkdown();
     t.editorContent = t.content;
@@ -401,7 +418,7 @@ function applyMode(t) {
   } else {
     flushEditor(t);
     if (t.ta.value !== t.content) {
-      t.ta.value = t.content;
+      setSourceText(t, t.content);
       scheduleHighlight(t, true);
     }
   }
@@ -1643,7 +1660,114 @@ const MENUS = {
       ],
     },
   ],
+  help: () => [
+    { label: 'Сайт разработчика', action: () => api.invoke('shell:open', ABOUT.site) },
+    { label: 'Написать разработчику', action: () => api.invoke('shell:open', 'mailto:' + ABOUT.email) },
+    '-',
+    { label: 'О программе Markpad', accel: 'F1', action: showAbout },
+  ],
 };
+
+// ───────────────────────── about ─────────────────────────
+let appVersion = '';
+const ABOUT = {
+  company: 'ООО «Инфопульс»',
+  site: 'https://1simple.by',
+  siteLabel: '1simple.by',
+  email: 'sales@1simple.by',
+  year: 2026,
+};
+const MIT_TEXT = `MIT License
+
+Copyright (c) ${ABOUT.year} ООО «Инфопульс»
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`;
+
+function showAbout() {
+  closeMenus();
+  if (layer.querySelector('.about')) return;
+  const prevFocus = document.activeElement;
+  const link = (href, text) =>
+    h('a', {
+      href: '#',
+      class: 'about-link',
+      title: href.replace(/^mailto:/, ''),
+      onclick: (e) => {
+        e.preventDefault();
+        api.invoke('shell:open', href);
+      },
+    }, text);
+  const licText = h('pre', { class: 'about-license', hidden: true }, MIT_TEXT);
+  const licToggle = h('button', {
+    type: 'button',
+    class: 'about-textbtn',
+    onclick: () => {
+      licText.hidden = !licText.hidden;
+      licToggle.textContent = licText.hidden ? 'Текст лицензии' : 'Скрыть текст лицензии';
+    },
+  }, 'Текст лицензии');
+
+  const close = () => {
+    overlay.remove();
+    document.removeEventListener('keydown', onKey, true);
+    if (prevFocus && prevFocus.focus) prevFocus.focus();
+  };
+  const onKey = (e) => {
+    if (e.key === 'Escape' || e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    }
+  };
+
+  const box = h(
+    'div',
+    { class: 'modal about', role: 'dialog', 'aria-label': 'О программе' },
+    h('button', { type: 'button', class: 'icon-btn about-close', title: 'Закрыть (Esc)', html: icon('x', 16), onclick: close }),
+    h(
+      'div',
+      { class: 'about-head' },
+      h('div', { class: 'about-logo', html: $('.app-icon').innerHTML }),
+      h(
+        'div',
+        {},
+        h('div', { class: 'about-name' }, 'Markpad'),
+        h('div', { class: 'about-ver' }, `Версия ${appVersion || '1.0'}`)
+      )
+    ),
+    h('p', { class: 'about-desc' }, 'Редактор Markdown и текстовых файлов: визуальное редактирование, исходный код, вкладки.'),
+    h(
+      'div',
+      { class: 'about-card' },
+      h('div', { class: 'about-label' }, 'Разработчик'),
+      h('div', { class: 'about-company' }, ABOUT.company),
+      h('div', { class: 'about-pitch' }, 'Внедряем и развиваем Битрикс24 и 1С, создаём приложения под задачи бизнеса.'),
+      h(
+        'div',
+        { class: 'about-contacts' },
+        h('span', { html: icon('link', 14) }), link(ABOUT.site, ABOUT.siteLabel),
+        h('span', { html: icon('mail', 14) }), link('mailto:' + ABOUT.email, ABOUT.email)
+      )
+    ),
+    h(
+      'div',
+      { class: 'about-legal' },
+      h('div', {}, `© ${ABOUT.year} ${ABOUT.company}. Распространяется по лицензии MIT.`),
+      h('div', {}, 'Используются Electron, Chromium и Toast UI Editor — каждый под своей открытой лицензией.'),
+      licToggle,
+      licText
+    ),
+    h('div', { class: 'modal-buttons' }, h('span', { class: 'grow' }), h('button', { type: 'button', class: 'txt-btn primary', onclick: close }, 'OK'))
+  );
+  const overlay = h('div', { class: 'modal-overlay', onmousedown: (e) => e.target === overlay && close() }, box);
+  document.addEventListener('keydown', onKey, true);
+  layer.append(overlay);
+  box.querySelector('.txt-btn.primary').focus();
+}
 
 function shortDir(p) {
   const d = dirname(p);
@@ -1718,6 +1842,8 @@ const SHORTCUTS = {
   'Alt+F': () => openTopMenu('file', $('.menu-btn[data-menu=file]')),
   'Alt+E': () => openTopMenu('edit', $('.menu-btn[data-menu=edit]')),
   'Alt+V': () => openTopMenu('view', $('.menu-btn[data-menu=view]')),
+  'Alt+H': () => openTopMenu('help', $('.menu-btn[data-menu=help]')),
+  F1: showAbout,
 };
 for (let i = 1; i <= 9; i++) SHORTCUTS['Ctrl+' + i] = () => activate(i === 9 ? tabs[tabs.length - 1] : tabs[i - 1]);
 
@@ -1975,6 +2101,7 @@ async function init() {
   }
   recent = info.recent || [];
   if (info.encodings) ENCODINGS = info.encodings;
+  if (info.version) appVersion = info.version;
   if (info.files && info.files.length) await openPaths(info.files);
   if (!tabs.length) newTab();
 }
