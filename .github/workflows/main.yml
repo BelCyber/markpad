@@ -50,13 +50,17 @@ jobs:
           if-no-files-found: error
 
   release:
-    # Runs only for version tags (v1.2.0 …): publishes a GitHub Release with all files.
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Publishes (or refreshes) the GitHub Release v<version from package.json>.
+    # To ship a new version: change "version" in package.json and commit to main.
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
     needs: [windows, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+      - id: ver
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           path: files
@@ -64,7 +68,9 @@ jobs:
       - run: ls -la files
       - uses: softprops/action-gh-release@v2
         with:
-          name: Markpad ${{ github.ref_name }}
+          tag_name: v${{ steps.ver.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Markpad ${{ steps.ver.outputs.version }}
           files: |
             files/Markpad-Setup.exe
             files/markpad_amd64.deb
