@@ -31,6 +31,16 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run dist:linux
+      - name: Smoke test (launch app with a sample file)
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb >/dev/null
+          printf '# Test\n\n- [ ] task\n- [x] done\n\n| a | b |\n|---|---|\n| 1 | 2 |\n' > /tmp/smoke.md
+          ELECTRON_ENABLE_LOGGING=1 xvfb-run -a release/linux-unpacked/markpad --no-sandbox /tmp/smoke.md > /tmp/smoke.log 2>&1 &
+          sleep 15
+          pgrep -f linux-unpacked/markpad >/dev/null && echo "APP_ALIVE=yes" || echo "APP_ALIVE=no"
+          grep -iE "console|error|uncaught" /tmp/smoke.log | grep -viE "dbus|gpu|libva|vaapi|viz|ozone|bus.cc|sandbox|fontconfig" | head -40 || true
+          pkill -f linux-unpacked/markpad || true
       - uses: actions/upload-artifact@v4
         with:
           name: Markpad-Linux
