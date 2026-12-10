@@ -39,13 +39,39 @@
     "asar": true,
     "fileAssociations": [
       {
-        "ext": [
-          "md",
-          "markdown",
-          "mdown",
-          "mkd",
-          "mkdn"
-        ],
+        "ext": "md",
+        "name": "Markpad.Markdown",
+        "description": "Документ Markdown",
+        "role": "Editor",
+        "icon": "file-md.ico",
+        "mimeType": "text/markdown"
+      },
+      {
+        "ext": "markdown",
+        "name": "Markpad.Markdown",
+        "description": "Документ Markdown",
+        "role": "Editor",
+        "icon": "file-md.ico",
+        "mimeType": "text/markdown"
+      },
+      {
+        "ext": "mdown",
+        "name": "Markpad.Markdown",
+        "description": "Документ Markdown",
+        "role": "Editor",
+        "icon": "file-md.ico",
+        "mimeType": "text/markdown"
+      },
+      {
+        "ext": "mkd",
+        "name": "Markpad.Markdown",
+        "description": "Документ Markdown",
+        "role": "Editor",
+        "icon": "file-md.ico",
+        "mimeType": "text/markdown"
+      },
+      {
+        "ext": "mkdn",
         "name": "Markpad.Markdown",
         "description": "Документ Markdown",
         "role": "Editor",
