@@ -97,10 +97,10 @@
         }
       ],
       "icon": "build/icon.ico",
-      "artifactName": "Markpad-Setup-${version}.${ext}"
+      "artifactName": "Markpad-Setup.${ext}"
     },
     "portable": {
-      "artifactName": "Markpad-Portable-${version}.${ext}"
+      "artifactName": "Markpad-Portable.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -138,7 +138,7 @@
       "maintainer": "ООО «Инфопульс» <sales@1simple.by>",
       "vendor": "ООО «Инфопульс»",
       "synopsis": "Редактор Markdown и текстовых файлов",
-      "artifactName": "Markpad-${version}-${arch}.${ext}",
+      "artifactName": "Markpad-${arch}.${ext}",
       "desktop": {
         "entry": {
           "Name": "Markpad",
@@ -149,7 +149,7 @@
       }
     },
     "deb": {
-      "artifactName": "markpad_${version}_amd64.${ext}"
+      "artifactName": "markpad_amd64.${ext}"
     }
   },
   "homepage": "https://1simple.by"
