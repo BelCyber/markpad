@@ -1,7 +1,7 @@
 {
   "name": "markpad",
   "productName": "Markpad",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Markdown и текстовый редактор в стиле Claude: WYSIWYG, исходный код, вкладки",
   "author": "ООО «Инфопульс» <sales@1simple.by>",
   "license": "MIT",
@@ -10,7 +10,8 @@
     "build:renderer": "node scripts/build-renderer.mjs",
     "start": "node scripts/build-renderer.mjs --dev && electron .",
     "dist": "node scripts/build-renderer.mjs && electron-builder --win --x64 --publish never",
-    "dist:portable": "node scripts/build-renderer.mjs && electron-builder --win portable --x64 --publish never"
+    "dist:portable": "node scripts/build-renderer.mjs && electron-builder --win portable --x64 --publish never",
+    "dist:linux": "node scripts/build-renderer.mjs && electron-builder --linux --x64 --publish never"
   },
   "devDependencies": {
     "@toast-ui/editor": "^3.2.2",
@@ -48,14 +49,16 @@
         "name": "Markpad.Markdown",
         "description": "Документ Markdown",
         "role": "Editor",
-        "icon": "file-md.ico"
+        "icon": "file-md.ico",
+        "mimeType": "text/markdown"
       },
       {
         "ext": "txt",
         "name": "Markpad.Text",
         "description": "Текстовый документ",
         "role": "Editor",
-        "icon": "file-txt.ico"
+        "icon": "file-txt.ico",
+        "mimeType": "text/plain"
       }
     ],
     "win": {
@@ -88,6 +91,39 @@
       ],
       "language": "1049",
       "deleteAppDataOnUninstall": false
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "Utility",
+      "maintainer": "ООО «Инфопульс» <sales@1simple.by>",
+      "vendor": "ООО «Инфопульс»",
+      "synopsis": "Редактор Markdown и текстовых файлов",
+      "artifactName": "Markpad-${version}-${arch}.${ext}",
+      "desktop": {
+        "entry": {
+          "Name": "Markpad",
+          "Comment": "Редактор Markdown и текстовых файлов",
+          "Categories": "Utility;TextEditor;",
+          "StartupWMClass": "Markpad"
+        }
+      }
+    },
+    "deb": {
+      "artifactName": "markpad_${version}_amd64.${ext}"
     }
   },
   "homepage": "https://1simple.by"
